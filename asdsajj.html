@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Protocol: Best Mom</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        #matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.2;
+        }
+
+        #heart {
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 10px; /* Тримає серце купи, щоб не пливло */
+            text-shadow: 0 0 10px #0f0;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        #message {
+            max-width: 600px;
+            font-size: 20px;
+            text-align: center;
+            text-shadow: 0 0 5px #0f0;
+            padding: 20px;
+            line-height: 1.4;
+        }
+
+        .cursor {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Блок з музикою -->
+<audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="matrix"></canvas>
+
+<div id="heart"></div>
+<div id="message"><span id="typewriter"></span><span class="cursor">_</span></div>
+
+<script>
+    // 1. Малюємо серце
+    const heartLines = [
+        "      000000          000000      ",
+        "    0000000000      0000000000    ",
+        "  00000000000000  00000000000000  ",
+        " 00000000000000000000000000000000 ",
+        "0000000000000000000000000000000000",
+        "0000000000000000000000000000000000",
+        " 00000000000000000000000000000000 ",
+        "  000000000000000000000000000000  ",
+        "    00000000000000000000000000    ",
+        "      0000000000000000000000      ",
+        "        000000000000000000        ",
+        "          00000000000000          ",
+        "            0000000000            ",
+        "              000000              ",
+        "                00                "
+    ];
+    document.getElementById('heart').textContent = heartLines.join('\n');
+
+    // 2. Ефект друку тексту
+    const text = "Ма, ти вже 14 років стоїш на посту мами, і за ці 14 років ти мала зрозуміти, шо ти найкраща мама в світі. Ти весь цей час віддаєш всю душу, і вкладаєшся в нас, коли ми виростимо, ми будемо робити так само. Дякую, ти найкраща, ми тебе любимо:>";
+    let i = 0;
+    function type() {
+        if (i < text.length) {
+            document.getElementById('typewriter').textContent += text.charAt(i);
+            i++;
+            setTimeout(type, 50);
+        }
+    }
+    
+    // Запуск тексту через 1.5 сек
+    setTimeout(type, 1500);
+
+    // 3. Фон "Матриця"
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const chars = "01";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0f0";
+        ctx.font = fontSize + "px monospace";
+
+        for (let i = 0; i < drops.length; i++) {
+            const text = chars.charAt(Math.floor(Math.random() * chars.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 50);
+
+    // 4. Вмикання музики по кліку
+    document.body.addEventListener('click', function() {
+        const audio = document.getElementById('bgMusic');
+        if (audio.paused) {
+            audio.play();
+        }
+    }, { once: true });
+</script>
+
+</body>
+</html>
